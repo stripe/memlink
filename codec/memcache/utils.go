@@ -5,6 +5,8 @@ import (
 	"bytes"
 	"fmt"
 	"strconv"
+	"unicode"
+	"unicode/utf8"
 )
 
 // Helper method whenever there's need to read and discard 2 bytes worth of data.
@@ -53,13 +55,37 @@ func ReadMNResp(reader *bufio.Reader) error {
 	return ReadCLRF(reader)
 }
 
+// asciiFields splits a response header line on ASCII whitespace only, matching memcached's
+// byte-oriented tokenizer. bytes.Fields must not be used as it also splits on Unicode
+// whitespace (e.g. the bytes C2 A0 inside an echoed key), which desynchronizes the stream.
+func asciiFields(b []byte) [][]byte {
+	var fields [][]byte
+	start := -1
+	for i, c := range b {
+		if c == ' ' || c == '\t' || c == '\r' || c == '\n' {
+			if start >= 0 {
+				fields = append(fields, b[start:i])
+				start = -1
+			}
+		} else if start < 0 {
+			start = i
+		}
+	}
+	if start >= 0 {
+		fields = append(fields, b[start:])
+	}
+	return fields
+}
+
 func isLegalMemcacheKey(key string) bool {
 	if len(key) > 250 {
 		return false
 	}
 
 	for _, c := range key {
-		if c <= ' ' || c == 0x7f {
+		// Reject ASCII control/space/DEL as well as Unicode whitespace and control
+		// characters (e.g. U+00A0, U+0085) which other parsers may treat as delimiters.
+		if c <= ' ' || c == 0x7f || c == utf8.RuneError || unicode.IsSpace(c) || unicode.IsControl(c) {
 			return false
 		}
 	}

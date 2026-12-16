@@ -1,6 +1,6 @@
 module github.com/stripe/memlink
 
-go 1.22
+go 1.26.12
 
 require github.com/stretchr/testify v1.12.1
 

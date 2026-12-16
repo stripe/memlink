@@ -2,7 +2,6 @@ package memcache
 
 import (
 	"bufio"
-	"bytes"
 	"fmt"
 	"strconv"
 
@@ -104,7 +103,7 @@ func (d *MetaDeleteDecoder) Decode(reader *bufio.Reader) error {
 		return err
 	}
 
-	for idx, elem := range bytes.Fields(hdrLine) {
+	for idx, elem := range asciiFields(hdrLine) {
 		if idx == 0 {
 			d.Status = MetaDeleteStatusFromHeader(elem)
 			if d.Status == MetadataStatusInvalid {

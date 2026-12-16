@@ -201,7 +201,7 @@ func (d *MetaGetDecoder) Decode(reader *bufio.Reader) error {
 	}
 
 	valueSize := -1
-	for idx, elem := range bytes.Fields(hdrLine) {
+	for idx, elem := range asciiFields(hdrLine) {
 		if idx == 0 {
 			d.Status = MetaGetStatusFromHeader(elem)
 			if d.Status == MetadataStatusInvalid {
