@@ -2,7 +2,6 @@ package memcache
 
 import (
 	"bufio"
-	"bytes"
 	"fmt"
 	"io"
 	"strconv"
@@ -141,7 +140,7 @@ func (d *MetaArithmeticDecoder) Decode(reader *bufio.Reader) error {
 	}
 
 	valueSize := -1
-	for idx, elem := range bytes.Fields(hdrLine) {
+	for idx, elem := range asciiFields(hdrLine) {
 		if idx == 0 {
 			d.Status = ArithmeticStatusFromHeader(elem)
 			if d.Status == MetadataStatusInvalid {
