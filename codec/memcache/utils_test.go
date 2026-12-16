@@ -120,7 +120,7 @@ func TestWriteRecacheTTL(t *testing.T) {
 }
 
 func TestUnicodeWhitespaceKeysRejected(t *testing.T) {
-	for _, k := range []string{"a 33", "a\u008533", "a 33", "a 33"} {
+	for _, k := range []string{"a\u00a033", "a\u008533", "a\u200333", "a\u202833"} {
 		if isLegalMemcacheKey(k) {
 			t.Errorf("key %q should be illegal", k)
 		}
@@ -128,7 +128,7 @@ func TestUnicodeWhitespaceKeysRejected(t *testing.T) {
 }
 
 func TestMetaGetDecodeDoesNotSplitOnUnicodeWhitespace(t *testing.T) {
-	in := "EN kattacker 33\r\nNEXT"
+	in := "EN kattacker\u00a033\r\nNEXT"
 	r := bufio.NewReader(strings.NewReader(in))
 	d := &MetaGetDecoder{}
 	if err := d.Decode(r); err != nil {
@@ -137,7 +137,7 @@ func TestMetaGetDecodeDoesNotSplitOnUnicodeWhitespace(t *testing.T) {
 	if d.Value != nil {
 		t.Fatalf("unexpected value %q", d.Value)
 	}
-	if d.ItemKey != "attacker 33" {
+	if d.ItemKey != "attacker\u00a033" {
 		t.Fatalf("key = %q", d.ItemKey)
 	}
 	rest, _ := r.ReadString('T')
